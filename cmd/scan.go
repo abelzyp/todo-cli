@@ -27,6 +27,7 @@ func NewScanCmd() *cobra.Command {
 				default:
 					return fmt.Errorf("invalid type %q: must be one of TODO, FIXME, HACK, XXX", filterType)
 				}
+				filterType = strings.ToUpper(filterType)
 			}
 			root := "."
 			if len(args) == 1 {

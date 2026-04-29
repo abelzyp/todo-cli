@@ -13,6 +13,8 @@ func main() {
 		Use:   "todo",
 		Short: "Track TODO comments in your codebase",
 	}
+	root.SilenceErrors = true
+	root.SilenceUsage = true
 	root.AddCommand(cmd.NewScanCmd())
 	root.AddCommand(cmd.NewTrendCmd())
 	if err := root.Execute(); err != nil {
