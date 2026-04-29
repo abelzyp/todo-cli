@@ -46,15 +46,18 @@ func extractTodoType(s string) (typ, author, content string) {
 	} else {
 		word = s[:end]
 	}
+	if word == "" {
+		return "", "", ""
+	}
 	if !IsTodoType(word) {
 		return "", "", ""
 	}
 	rest := strings.TrimSpace(s[len(word):])
 	if strings.HasPrefix(rest, "(") {
-		close := strings.Index(rest, ")")
-		if close != -1 {
-			author = rest[1:close]
-			rest = strings.TrimSpace(rest[close+1:])
+		closeIdx := strings.Index(rest, ")")
+		if closeIdx != -1 {
+			author = rest[1:closeIdx]
+			rest = strings.TrimSpace(rest[closeIdx+1:])
 		}
 	}
 	rest = strings.TrimPrefix(rest, ":")

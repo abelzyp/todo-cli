@@ -26,6 +26,12 @@ func TestLineCommentParser_Go(t *testing.T) {
 	if items[1].Author != "alice" {
 		t.Errorf("expected Author=alice, got %q", items[1].Author)
 	}
+	if items[0].Content != "fix this" {
+		t.Errorf("unexpected Content: %q", items[0].Content)
+	}
+	if items[1].Content != "broken" {
+		t.Errorf("unexpected Content: %q", items[1].Content)
+	}
 }
 
 func TestForFile(t *testing.T) {
