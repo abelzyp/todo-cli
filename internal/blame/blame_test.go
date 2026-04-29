@@ -17,17 +17,26 @@ func makeTestRepo(t *testing.T) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	w, _ := repo.Worktree()
+	w, err := repo.Worktree()
+	if err != nil {
+		t.Fatal(err)
+	}
 	path := dir + "/main.go"
 	os.WriteFile(path, []byte("// TODO: test\nfunc main() {}\n"), 0644)
-	w.Add("main.go")
-	w.Commit("init", &gogit.CommitOptions{
+	_, err = w.Add("main.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = w.Commit("init", &gogit.CommitOptions{
 		Author: &object.Signature{
 			Name:  "Alice",
 			Email: "alice@example.com",
 			When:  time.Now().Add(-48 * time.Hour),
 		},
 	})
+	if err != nil {
+		t.Fatal(err)
+	}
 	return dir
 }
 
