@@ -43,6 +43,9 @@ func TestTerminalFormatter_Output(t *testing.T) {
 	if !strings.Contains(out, "2 item(s) found") {
 		t.Errorf("expected item count in output, got: %s", out)
 	}
+	if !strings.Contains(out, "[5d]") {
+		t.Errorf("expected age [5d] in output, got: %s", out)
+	}
 }
 
 func TestTerminalFormatter_Empty(t *testing.T) {

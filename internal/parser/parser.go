@@ -6,12 +6,12 @@ import (
 )
 
 type TodoItem struct {
-	File    string
-	Line    int
-	Type    string
-	Content string
-	Author  string
-	AgeDays int
+	File    string `json:"file"`
+	Line    int    `json:"line"`
+	Type    string `json:"type"`
+	Content string `json:"content"`
+	Author  string `json:"author"`
+	AgeDays int    `json:"age_days"`
 }
 
 type Parser interface {

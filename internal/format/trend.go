@@ -31,7 +31,7 @@ func (f *TrendFormatter) RenderSnapshots(snaps []snapshot.Snapshot) {
 		}
 	}
 	const height = 8
-	for row := height; row >= 0; row-- {
+	for row := height; row >= 1; row-- {
 		threshold := maxVal * row / height
 		line := ""
 		for _, s := range snaps {
@@ -41,15 +41,13 @@ func (f *TrendFormatter) RenderSnapshots(snaps []snapshot.Snapshot) {
 				line += "    "
 			}
 		}
-		switch row {
-		case height:
+		if row == height {
 			fmt.Fprintf(f.w, "%4d │%s\n", maxVal, line)
-		case 0:
-			fmt.Fprintf(f.w, "   0 │%s\n", line)
-		default:
+		} else {
 			fmt.Fprintf(f.w, "     │%s\n", line)
 		}
 	}
+	fmt.Fprintf(f.w, "   0 │\n")
 	fmt.Fprint(f.w, "     └")
 	for range snaps {
 		fmt.Fprint(f.w, "────")
