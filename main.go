@@ -17,6 +17,9 @@ func main() {
 	root.SilenceUsage = true
 	root.AddCommand(cmd.NewScanCmd())
 	root.AddCommand(cmd.NewTrendCmd())
+	root.AddCommand(cmd.NewInstallHooksCmd())
+	root.AddCommand(cmd.NewUninstallHooksCmd())
+	root.AddCommand(cmd.NewSnapshotCmd())
 	if err := root.Execute(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
