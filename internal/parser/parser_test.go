@@ -23,6 +23,21 @@ func TestLineCommentParser_Go(t *testing.T) {
 	if items[1].Type != "FIXME" || items[1].Line != 3 {
 		t.Errorf("unexpected item[1]: %+v", items[1])
 	}
+	if items[1].Author != "alice" {
+		t.Errorf("expected Author=alice, got %q", items[1].Author)
+	}
+}
+
+func TestForFile(t *testing.T) {
+	if parser.ForFile("main.go") == nil {
+		t.Error("expected non-nil parser for main.go")
+	}
+	if parser.ForFile("script.py") == nil {
+		t.Error("expected non-nil parser for script.py")
+	}
+	if parser.ForFile("image.png") != nil {
+		t.Error("expected nil parser for image.png")
+	}
 }
 
 func TestLineCommentParser_Python(t *testing.T) {

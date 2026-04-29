@@ -21,7 +21,7 @@ func (p *LineCommentParser) Parse(filename string, lines []string) []TodoItem {
 			continue
 		}
 		rest := strings.TrimSpace(trimmed[len(p.prefix):])
-		typ, content := extractTodoType(rest)
+		typ, author, content := extractTodoType(rest)
 		if typ == "" {
 			continue
 		}
@@ -29,13 +29,14 @@ func (p *LineCommentParser) Parse(filename string, lines []string) []TodoItem {
 			File:    filename,
 			Line:    i + 1,
 			Type:    typ,
+			Author:  author,
 			Content: content,
 		})
 	}
 	return items
 }
 
-func extractTodoType(s string) (typ, content string) {
+func extractTodoType(s string) (typ, author, content string) {
 	end := strings.IndexFunc(s, func(r rune) bool {
 		return !unicode.IsUpper(r)
 	})
@@ -46,15 +47,16 @@ func extractTodoType(s string) (typ, content string) {
 		word = s[:end]
 	}
 	if !IsTodoType(word) {
-		return "", ""
+		return "", "", ""
 	}
 	rest := strings.TrimSpace(s[len(word):])
 	if strings.HasPrefix(rest, "(") {
 		close := strings.Index(rest, ")")
 		if close != -1 {
+			author = rest[1:close]
 			rest = strings.TrimSpace(rest[close+1:])
 		}
 	}
 	rest = strings.TrimPrefix(rest, ":")
-	return word, strings.TrimSpace(rest)
+	return word, author, strings.TrimSpace(rest)
 }
