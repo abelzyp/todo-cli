@@ -34,14 +34,15 @@ func NewInstallHooksCmd() *cobra.Command {
 				existing = string(data)
 			}
 			if strings.Contains(existing, hookMarker) {
-				fmt.Println("hook already installed")
+				fmt.Println("already installed")
 				return nil
 			}
 			var content string
-			if existing == "" {
-				content = "#!/bin/sh\n" + hookBody
-			} else {
+			if existing != "" {
+				fmt.Println("existing post-commit detected, appending todo-cli hook")
 				content = existing + "\n" + hookBody
+			} else {
+				content = "#!/bin/sh\n" + hookBody
 			}
 			if err := os.WriteFile(hookPath, []byte(content), 0755); err != nil {
 				return err
@@ -144,7 +145,7 @@ func printBanner(snap snapshot.Snapshot, prevTotal int) {
 	}
 	fixme := snap.Counts["FIXME"]
 	fmt.Printf("┌─ TODO Snapshot ──────────────────────────────┐\n")
-	fmt.Printf("│  %s%d total   FIXME:%d   oldest: %dd\n", diffStr, snap.Total, fixme, snap.OldestAge)
+	fmt.Printf("│  %s%d total   FIXME:%d   oldest: %dd              │\n", diffStr, snap.Total, fixme, snap.OldestAge)
 	fmt.Printf("└──────────────────────────────────────────────┘\n")
 }
 
