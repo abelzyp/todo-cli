@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/local/todo-cli/cmd"
 	"github.com/spf13/cobra"
 )
 
@@ -12,6 +13,7 @@ func main() {
 		Use:   "todo",
 		Short: "Track TODO comments in your codebase",
 	}
+	root.AddCommand(cmd.NewScanCmd())
 	if err := root.Execute(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
