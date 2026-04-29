@@ -43,6 +43,19 @@ func TestAnnotate(t *testing.T) {
 	}
 }
 
+func TestAnnotate_UntrackedFile(t *testing.T) {
+	dir := makeTestRepo(t)
+	// 写一个新文件但不 commit
+	os.WriteFile(dir+"/untracked.go", []byte("// TODO: new\n"), 0644)
+	ages, err := blame.Annotate(dir, "untracked.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ages) != 0 {
+		t.Fatalf("expected empty map for untracked file, got %v", ages)
+	}
+}
+
 func TestAnnotate_NonGitDir(t *testing.T) {
 	dir := t.TempDir()
 	ages, err := blame.Annotate(dir, "main.go")

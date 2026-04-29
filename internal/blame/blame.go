@@ -1,7 +1,6 @@
 package blame
 
 import (
-	"fmt"
 	"time"
 
 	gogit "github.com/go-git/go-git/v5"
@@ -20,7 +19,7 @@ func Annotate(repoRoot, relPath string) (map[int]int, error) {
 	}
 	commit, err := repo.CommitObject(head.Hash())
 	if err != nil {
-		return nil, fmt.Errorf("blame: get commit: %w", err)
+		return map[int]int{}, nil
 	}
 	result, err := gogit.Blame(commit, relPath)
 	if err != nil {
