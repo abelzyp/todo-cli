@@ -1,7 +1,9 @@
 package cmd
 
 import (
+	"fmt"
 	"os"
+	"strings"
 
 	"github.com/local/todo-cli/internal/format"
 	"github.com/local/todo-cli/internal/scanner"
@@ -18,6 +20,14 @@ func NewScanCmd() *cobra.Command {
 		Short: "Scan for TODO comments",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if filterType != "" {
+				switch strings.ToUpper(filterType) {
+				case "TODO", "FIXME", "HACK", "XXX":
+					// valid
+				default:
+					return fmt.Errorf("invalid type %q: must be one of TODO, FIXME, HACK, XXX", filterType)
+				}
+			}
 			root := "."
 			if len(args) == 1 {
 				root = args[0]
@@ -32,14 +42,16 @@ func NewScanCmd() *cobra.Command {
 			switch outputFormat {
 			case "json":
 				format.NewJSONFormatter(os.Stdout).Render(items)
-			default:
+			case "terminal", "":
 				format.NewTerminalFormatter(os.Stdout).Render(items)
+			default:
+				return fmt.Errorf("unknown format %q: must be terminal or json", outputFormat)
 			}
 			return nil
 		},
 	}
 	cmd.Flags().StringVar(&filterType, "type", "", "filter by type (TODO, FIXME, HACK, XXX)")
-	cmd.Flags().IntVar(&minAge, "age", 0, "only show items older than N days")
+	cmd.Flags().IntVar(&minAge, "age", 0, "only show items with age >= N days")
 	cmd.Flags().StringVar(&outputFormat, "format", "terminal", "output format: terminal, json")
 	return cmd
 }
