@@ -14,6 +14,7 @@ func main() {
 		Short: "Track TODO comments in your codebase",
 	}
 	root.AddCommand(cmd.NewScanCmd())
+	root.AddCommand(cmd.NewTrendCmd())
 	if err := root.Execute(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
