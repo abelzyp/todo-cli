@@ -5,18 +5,15 @@ import (
 	"errors"
 	"os"
 	"time"
-
-	"github.com/local/todo-cli/internal/parser"
 )
 
 // Snapshot 记录一次 commit 时刻的 TODO 统计快照。
 type Snapshot struct {
-	Commit    string            `json:"commit"`
-	Timestamp time.Time         `json:"timestamp"`
-	Counts    map[string]int    `json:"counts"`
-	OldestAge int               `json:"oldest_age"`
-	Total     int               `json:"total"`
-	Items     []parser.TodoItem `json:"items,omitempty"`
+	Commit    string         `json:"commit"`
+	Timestamp time.Time      `json:"timestamp"`
+	Counts    map[string]int `json:"counts"`
+	OldestAge int            `json:"oldest_age"`
+	Total     int            `json:"total"`
 }
 
 // Append 将一条快照追加到 JSON Lines 文件（每行一个 JSON 对象）。
