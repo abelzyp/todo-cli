@@ -32,6 +32,8 @@ func NewInstallHooksCmd() *cobra.Command {
 			data, err := os.ReadFile(hookPath)
 			if err == nil {
 				existing = string(data)
+			} else if !os.IsNotExist(err) {
+				return err
 			}
 			if strings.Contains(existing, hookMarker) {
 				fmt.Println("already installed")
@@ -116,7 +118,7 @@ func NewSnapshotCmd() *cobra.Command {
 					}
 				}
 			}
-			prevTotal := loadPrevTotal()
+			prevTotal, hasPrev := loadPrevTotal()
 			snap := snapshot.Snapshot{
 				Commit:    commitSHA,
 				Timestamp: time.Now(),
@@ -127,16 +129,16 @@ func NewSnapshotCmd() *cobra.Command {
 			if err := snapshot.Append(".todo-snapshot.json", snap); err != nil {
 				return err
 			}
-			printBanner(snap, prevTotal)
+			printBanner(snap, prevTotal, hasPrev)
 			return nil
 		},
 	}
 }
 
-func printBanner(snap snapshot.Snapshot, prevTotal int) {
+func printBanner(snap snapshot.Snapshot, prevTotal int, hasPrev bool) {
 	diff := snap.Total - prevTotal
 	diffStr := ""
-	if prevTotal >= 0 {
+	if hasPrev {
 		if diff > 0 {
 			diffStr = fmt.Sprintf("+%d new   ", diff)
 		} else if diff < 0 {
@@ -144,17 +146,25 @@ func printBanner(snap snapshot.Snapshot, prevTotal int) {
 		}
 	}
 	fixme := snap.Counts["FIXME"]
+	inner := fmt.Sprintf("  %s%d total   FIXME:%d   oldest: %dd", diffStr, snap.Total, fixme, snap.OldestAge)
+	// 框宽为 46（含两侧 │），内容区 44 字符
+	const boxWidth = 44
+	if len(inner) < boxWidth {
+		inner = inner + strings.Repeat(" ", boxWidth-len(inner))
+	} else {
+		inner = inner[:boxWidth]
+	}
 	fmt.Printf("┌─ TODO Snapshot ──────────────────────────────┐\n")
-	fmt.Printf("│  %s%d total   FIXME:%d   oldest: %dd              │\n", diffStr, snap.Total, fixme, snap.OldestAge)
+	fmt.Printf("│%s│\n", inner)
 	fmt.Printf("└──────────────────────────────────────────────┘\n")
 }
 
-func loadPrevTotal() int {
+func loadPrevTotal() (int, bool) {
 	snaps, err := snapshot.Load(".todo-snapshot.json")
 	if err != nil || len(snaps) == 0 {
-		return -1
+		return 0, false
 	}
-	return snaps[len(snaps)-1].Total
+	return snaps[len(snaps)-1].Total, true
 }
 
 func findHookPath() (string, error) {
