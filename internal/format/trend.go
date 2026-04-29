@@ -3,6 +3,7 @@ package format
 import (
 	"fmt"
 	"io"
+	"math"
 
 	"github.com/local/todo-cli/internal/snapshot"
 )
@@ -21,7 +22,9 @@ func (f *TrendFormatter) RenderSnapshots(snaps []snapshot.Snapshot) {
 		fmt.Fprintln(f.w, "no snapshot data yet — run `todo install-hooks` to start tracking")
 		return
 	}
-	if len(snaps) > f.last {
+	if f.last <= 0 {
+		// last<=0 treated as no limit
+	} else if len(snaps) > f.last {
 		snaps = snaps[len(snaps)-f.last:]
 	}
 	maxVal := 1
@@ -32,7 +35,7 @@ func (f *TrendFormatter) RenderSnapshots(snaps []snapshot.Snapshot) {
 	}
 	const height = 8
 	for row := height; row >= 1; row-- {
-		threshold := maxVal * row / height
+		threshold := int(math.Round(float64(maxVal) * float64(row) / float64(height)))
 		line := ""
 		for _, s := range snaps {
 			if s.Total >= threshold {

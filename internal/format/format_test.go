@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/fatih/color"
 	"github.com/local/todo-cli/internal/format"
 	"github.com/local/todo-cli/internal/parser"
 	"github.com/local/todo-cli/internal/snapshot"
@@ -29,6 +30,7 @@ func TestJSONFormatter(t *testing.T) {
 }
 
 func TestTerminalFormatter_Output(t *testing.T) {
+	color.NoColor = true
 	items := []parser.TodoItem{
 		{File: "main.go", Line: 2, Type: "TODO", Content: "fix this", AgeDays: 5},
 		{File: "main.go", Line: 4, Type: "FIXME", Content: "broken", AgeDays: 0},
@@ -49,6 +51,7 @@ func TestTerminalFormatter_Output(t *testing.T) {
 }
 
 func TestTerminalFormatter_Empty(t *testing.T) {
+	color.NoColor = true
 	var buf bytes.Buffer
 	f := format.NewTerminalFormatter(&buf)
 	f.Render(nil)

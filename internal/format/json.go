@@ -2,7 +2,9 @@ package format
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
+	"os"
 
 	"github.com/local/todo-cli/internal/parser"
 )
@@ -18,5 +20,7 @@ func NewJSONFormatter(w io.Writer) *JSONFormatter {
 func (f *JSONFormatter) Render(items []parser.TodoItem) {
 	enc := json.NewEncoder(f.w)
 	enc.SetIndent("", "  ")
-	enc.Encode(items)
+	if err := enc.Encode(items); err != nil {
+		fmt.Fprintf(os.Stderr, "todo: JSON encode error: %v\n", err)
+	}
 }
