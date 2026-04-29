@@ -58,6 +58,9 @@ func TestScan_SkipsVendorAndGitDirs(t *testing.T) {
 	// vendor 目录应跳过
 	os.MkdirAll(filepath.Join(dir, "vendor"), 0755)
 	os.WriteFile(filepath.Join(dir, "vendor", "lib.go"), []byte("// TODO: vendor\n"), 0644)
+	// node_modules 目录应跳过（I-2）
+	os.MkdirAll(filepath.Join(dir, "node_modules"), 0755)
+	os.WriteFile(filepath.Join(dir, "node_modules", "dep.js"), []byte("// TODO: dep\n"), 0644)
 	// 正常文件应扫描
 	os.WriteFile(filepath.Join(dir, "main.go"), []byte("// TODO: real\n"), 0644)
 
@@ -66,6 +69,6 @@ func TestScan_SkipsVendorAndGitDirs(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(items) != 1 {
-		t.Fatalf("expected 1 item (vendor skipped), got %d: %+v", len(items), items)
+		t.Fatalf("expected 1 item (vendor and node_modules skipped), got %d: %+v", len(items), items)
 	}
 }

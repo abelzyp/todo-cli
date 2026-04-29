@@ -19,10 +19,14 @@ type Options struct {
 // Scan 遍历 root 下所有支持的文件，返回 TodoItem 列表。
 func Scan(root string, opts Options) ([]parser.TodoItem, error) {
 	var results []parser.TodoItem
+	filterType := strings.ToUpper(opts.Type) // S-1: 预计算，避免循环内重复调用
 
 	err := filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
 		if err != nil {
-			return nil // 跳过无法访问的条目
+			if path == root {
+				return err // I-1: root 不可读则向上传播
+			}
+			return nil // 子目录/文件跳过
 		}
 		if d.IsDir() {
 			if d.Name() == ".git" || d.Name() == "vendor" || d.Name() == "node_modules" {
@@ -38,7 +42,10 @@ func Scan(root string, opts Options) ([]parser.TodoItem, error) {
 		if err != nil {
 			return nil
 		}
-		rel, _ := filepath.Rel(root, path)
+		rel, err := filepath.Rel(root, path) // I-3: 处理 Rel 错误
+		if err != nil {
+			return nil // 跳过无法计算相对路径的文件
+		}
 		items := p.Parse(rel, lines)
 
 		// 注入 blame 信息
@@ -51,7 +58,7 @@ func Scan(root string, opts Options) ([]parser.TodoItem, error) {
 
 		// 应用过滤器
 		for _, item := range items {
-			if opts.Type != "" && item.Type != strings.ToUpper(opts.Type) {
+			if filterType != "" && item.Type != filterType {
 				continue
 			}
 			if opts.MinAgeDays > 0 && item.AgeDays < opts.MinAgeDays {
