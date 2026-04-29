@@ -50,6 +50,12 @@ func TestAppendAndLoad(t *testing.T) {
 	if snaps[1].Total != 6 {
 		t.Errorf("unexpected total: %d", snaps[1].Total)
 	}
+	if !snaps[0].Timestamp.Equal(s1.Timestamp.UTC()) {
+		t.Errorf("timestamp round-trip failed")
+	}
+	if snaps[0].Counts["TODO"] != 5 {
+		t.Errorf("counts round-trip failed")
+	}
 }
 
 func TestLoad_MissingFile(t *testing.T) {

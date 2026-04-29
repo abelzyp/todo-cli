@@ -3,6 +3,7 @@ package snapshot
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"time"
 )
@@ -22,8 +23,11 @@ func Append(path string, s Snapshot) error {
 	if err != nil {
 		return err
 	}
-	defer f.Close()
-	return json.NewEncoder(f).Encode(s)
+	if err := json.NewEncoder(f).Encode(s); err != nil {
+		f.Close()
+		return err
+	}
+	return f.Close()
 }
 
 // Load 从 JSON Lines 文件读取所有快照，文件不存在返回空切片和 nil error。
@@ -41,7 +45,7 @@ func Load(path string) ([]Snapshot, error) {
 	for dec.More() {
 		var s Snapshot
 		if err := dec.Decode(&s); err != nil {
-			return nil, err
+			return nil, fmt.Errorf("snapshot: decode record #%d in %q: %w", len(snaps)+1, path, err)
 		}
 		snaps = append(snaps, s)
 	}
